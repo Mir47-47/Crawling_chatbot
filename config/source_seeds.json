@@ -1,0 +1,182 @@
+{
+  "allowed_domains": [
+    "cnu.ac.kr",
+    "plus.cnu.ac.kr",
+    "mobileadmin.cnu.ac.kr",
+    "dorm.cnu.ac.kr"
+  ],
+  "category_seeds": {
+    "0": [
+      {
+        "title": "충남대학교 교육과정해설",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_051201.html",
+        "type": "page"
+      },
+      {
+        "title": "충남대학교 졸업이수학점",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_051202.html",
+        "type": "page"
+      },
+      {
+        "title": "충남대학교 전공과정",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_051204.html",
+        "type": "page"
+      },
+      {
+        "title": "충남대학교 복수전공",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_051206.html",
+        "type": "page"
+      },
+      {
+        "title": "충남대학교 부전공",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_051207.html",
+        "type": "page"
+      },
+      {
+        "title": "충남대학교 교양과정",
+        "url": "https://ile.cnu.ac.kr/ile/ile/curriculum.do",
+        "type": "page"
+      },
+      {
+        "title": "충남대학교 단과대학/학과 홈페이지 목록",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub02/sub02_020118.html",
+        "type": "department_directory"
+      },
+      {
+        "title": "충남대학교 학사안내",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_0502.html",
+        "type": "page"
+      },
+      {
+        "title": "충남대학교 Plus",
+        "url": "https://plus.cnu.ac.kr/html/kr/",
+        "type": "page"
+      }
+    ],
+    "1": [
+      {
+        "title": "충남대학교 새소식",
+        "url": "https://plus.cnu.ac.kr/_prog/_board/?code=sub07_0701&site_dvs_cd=kr&menu_dvs_cd=0701",
+        "type": "board"
+      },
+      {
+        "title": "충남대학교 학사정보",
+        "url": "https://plus.cnu.ac.kr/_prog/_board/?code=sub07_0702&site_dvs_cd=kr&menu_dvs_cd=0702",
+        "type": "board"
+      },
+      {
+        "title": "충남대학교 장학게시판",
+        "url": "https://plus.cnu.ac.kr/_prog/_board/?code=sub07_0713&site_dvs_cd=kr&menu_dvs_cd=0713",
+        "type": "board"
+      },
+      {
+        "title": "충남대학교 대표 홈페이지",
+        "url": "https://www.cnu.ac.kr/",
+        "type": "notice_root"
+      },
+      {
+        "title": "충남대학교 Plus",
+        "url": "https://plus.cnu.ac.kr/html/kr/",
+        "type": "notice_root"
+      }
+    ],
+    "2": [
+      {
+        "title": "충남대학교 학사일정",
+        "url": "https://plus.cnu.ac.kr/_prog/academic_calendar/?site_dvs_cd=kr&menu_dvs_cd=05020101",
+        "type": "calendar"
+      },
+      {
+        "title": "충남대학교 학사일정 안내",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_0501.html",
+        "type": "calendar"
+      }
+    ],
+    "3": [
+      {
+        "title": "충남대학교 교내 식당/학생식당 식단",
+        "url": "https://mobileadmin.cnu.ac.kr/food/index.jsp",
+        "type": "menu_mobileadmin"
+      },
+      {
+        "title": "충남대학교 학생생활관 오늘의 식단",
+        "url": "https://dorm.cnu.ac.kr/html/kr/sub04/sub04_040301.html",
+        "type": "menu_dorm"
+      }
+    ],
+    "4": [
+      {
+        "title": "충남대학교 학교셔틀버스",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub05/sub05_050403.html",
+        "type": "bus"
+      },
+      {
+        "title": "충남대학교 찾아오시는길",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub01/sub01_01080301.html",
+        "type": "directions"
+      },
+      {
+        "title": "충남대학교 캠퍼스 안내",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub01/sub01_010801.html",
+        "type": "campus_map"
+      },
+      {
+        "title": "충남대학교 캠퍼스 안내도",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub01/sub01_010804.html",
+        "type": "campus_map"
+      },
+      {
+        "title": "충남대학교 교통편안내(대중교통)",
+        "url": "https://plus.cnu.ac.kr/html/kr/sub01/sub01_01080302.html",
+        "type": "public_transport"
+      }
+    ]
+  },
+  "department_seeds": {
+    "컴퓨터인공지능학과": [
+      {
+        "title": "충남대학교 컴퓨터인공지능학과",
+        "url": "https://computer.cnu.ac.kr/computer/index.do",
+        "type": "department_home"
+      }
+    ],
+    "컴퓨터인공지능학부": [
+      {
+        "title": "충남대학교 컴퓨터인공지능학부",
+        "url": "https://computer.cnu.ac.kr/",
+        "type": "department_home"
+      }
+    ],
+    "컴퓨터융합학부": [
+      {
+        "title": "충남대학교 컴퓨터인공지능학부",
+        "url": "https://computer.cnu.ac.kr/",
+        "type": "department_home"
+      }
+    ],
+    "컴융": [
+      {
+        "title": "충남대학교 컴퓨터인공지능학부",
+        "url": "https://computer.cnu.ac.kr/",
+        "type": "department_home"
+      }
+    ]
+  },
+  "department_discovery_seeds": [
+    {
+      "title": "충남대학교 단과대학/학과 홈페이지 목록",
+      "url": "https://plus.cnu.ac.kr/html/kr/sub02/sub02_020118.html",
+      "type": "department_directory"
+    },
+    {
+      "title": "충남대학교 대표 홈페이지",
+      "url": "https://www.cnu.ac.kr/",
+      "type": "site_root"
+    },
+    {
+      "title": "충남대학교 Plus",
+      "url": "https://plus.cnu.ac.kr/html/kr/",
+      "type": "site_root"
+    }
+  ]
+}

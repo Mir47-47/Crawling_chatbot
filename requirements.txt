@@ -1,0 +1,54 @@
+# Term Project unified runtime for classifier/tools/GGUF backend + Gradio UI.
+# Colab 호환성을 위해 google-colab/numba/datasets와 자주 충돌하는 버전은 고정한다.
+scikit-learn==1.7.2
+numpy==2.0.2
+scipy>=1.14,<1.17
+joblib>=1.3
+threadpoolctl>=3.1
+torch==2.5.1
+sentence-transformers>=5.0,<6
+# torch==2.5.1 환경에서 transformers 4.57.x의 lazy import가
+# PreTrainedModel 로딩 실패를 만들 수 있어 Qwen3/semantic에 충분한
+# 4.51~4.55 라인으로 고정한다.
+transformers>=4.51,<4.56
+requests==2.32.4
+beautifulsoup4>=4.12,<5
+lxml>=4.9
+pypdf>=4.0
+python-docx>=1.1
+openpyxl>=3.1
+huggingface-hub>=0.34,<1.0
+fsspec==2025.3.0
+diskcache>=5.6.1
+jinja2>=2.11.3
+typing-extensions>=4.5.0
+tqdm>=4.66,<5
+
+# Gradio UI
+# Use modern FastAPI/Starlette/Pydantic ranges so optional vllm/mcp/model-hosting
+# packages already installed in Colab/server environments are not downgraded.
+# UI code has runtime guards for Gradio 6.x, but Colab/demo runs are pinned to
+# the stable 5.x line to avoid frontend behavior changes during evaluation.
+gradio>=5.50,<6
+fastapi>=0.121,<1
+starlette>=0.49,<0.51
+pydantic>=2.12,<3
+
+# Optional local verification only. Colab/submission runtime does not need pytest.
+# pytest>=7.0
+
+# Qwen3-8B GGUF backend
+# llama-cpp-python은 CUDA offload 환경별 설치가 필요해서 requirements에
+# 강제하지 않는다. src/llama_cpp_llm.py가 없으면 prebuilt CUDA wheel 또는
+# nvcc source build 설치를 자동 시도한다.
+# 수동 prebuilt 예시: CUDA 버전에 맞춰 cu124/cu125/cu130/cu132 등을 선택한다.
+#   pip install llama-cpp-python --force-reinstall --no-cache-dir --prefer-binary --only-binary=llama-cpp-python --index-url https://abetlen.github.io/llama-cpp-python/whl/cu124
+# 수동 source build 예시:
+#   CMAKE_ARGS="-DGGML_CUDA=on" FORCE_CMAKE=1 pip install llama-cpp-python --force-reinstall --no-cache-dir --no-binary=llama-cpp-python
+# llama-cpp-python>=0.2.90
+
+# Optional legacy Transformers backend (`bash chatbot.sh --qwen`) only:
+# torch is pinned above to keep Colab/server runtime behavior reproducible.
+# transformers is already constrained above: transformers>=4.51,<4.56
+# accelerate>=0.30
+# bitsandbytes>=0.43

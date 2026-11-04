@@ -1,0 +1,43 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+API_KEY.md
+*.pem
+*.key
+
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# IDE and OS metadata
+.idea/
+.vscode/
+.DS_Store
+
+# Runtime caches and local agent state
+cache/
+.omx/
+
+# Datasets, trained artifacts, and generated outputs
+data/
+model/
+models/
+outputs/
+*.joblib
+*.gguf
+
+# Archives and local exports
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
