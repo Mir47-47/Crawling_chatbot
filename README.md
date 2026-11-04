@@ -7,6 +7,21 @@
 > 실행 결과(`outputs/`)는 Git에서 제외됩니다. 실행 전 필요한 파일을 로컬에
 > 준비하고 `.env.example`을 복사해 환경 변수를 설정하세요.
 
+## 저장소 구성
+
+```text
+src/          공통 분류·검색·RAG·LLM 로직
+src/tools/    공지, 학사일정, 식단, 버스 등 공식 페이지 도구
+scripts/      데이터 및 로컬 산출물 생성 스크립트
+tests/        네트워크와 대형 모델 없이 실행되는 단위 테스트
+config/       허용 도메인과 공식 소스 설정
+notebooks/    Colab 실행 wrapper
+```
+
+`data/`, `model/`, `models/`, `cache/`, `outputs/`는 실행 중 생성되거나
+별도로 제공받는 로컬 산출물이며 Git에 포함하지 않습니다. 기본 실행에 필요한
+파일 이름은 `.env.example`과 아래 실행 명령에 명시되어 있습니다.
+
 ## 1. classifier.ipynb 사용 방법
 
 1. 프로젝트 폴더를 Colab Drive 또는 로컬 환경에 그대로 둡니다.
@@ -117,6 +132,17 @@ cd /path/to/cnu-life-qa
 python3 -m pip install -r requirements.txt
 ```
 
+환경 설정은 예시 파일에서 시작합니다. `.env`는 Python 진입점과
+`chatbot.sh`가 자동으로 읽으며 Git에 커밋되지 않습니다.
+
+```bash
+cp .env.example .env
+```
+
+공공데이터 API를 사용할 때는 키를 코드나 문서에 적지 말고 `.env`의
+`CNU_BUS_API_KEY`, `CNU_BUS_STATION_API_KEY`, `CNU_BUS_LOCATION_API_KEY`에
+입력하세요.
+
 설치가 끝나면 아래 명령으로 실행합니다. GGUF 모델 실행에 필요한 `llama-cpp-python`은 CUDA 환경에 맞춰 실행 중 자동 설치를 시도합니다.
 
 Colab Drive 경로에서 `./chatbot.sh: bad interpreter: Permission denied`가 뜨면 Drive 마운트에서 스크립트 직접 실행이 막힌 경우입니다. 이때는 `bash ./chatbot.sh`처럼 실행하면 됩니다.
@@ -128,3 +154,17 @@ bash ./chatbot.sh --ui    # UI만 실행
 ```
 
 실행 권한이 허용되는 로컬 경로나 `/content` 경로에서는 기존처럼 `./chatbot.sh`로 실행해도 됩니다.
+
+## 개발 및 검증
+
+기능 변경 전후에는 대형 모델이나 외부 네트워크가 필요 없는 기본 검증을 실행합니다.
+
+```bash
+python3 -m pip install 'pytest>=8,<10'
+python3 -m compileall -q src scripts tests
+python3 -m pytest
+```
+
+같은 검증은 GitHub Actions에서도 push와 pull request마다 자동 실행됩니다.
+공통 답변 진입점은 `src.rag.answer()`이며, wrapper는 분류·검색·LLM 로직을
+복사하지 않고 이 함수를 호출합니다.

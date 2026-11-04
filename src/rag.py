@@ -1,18 +1,16 @@
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any
 
 from src.campus_chatbot import generate_answer
 from src.classifier import classify, load_model, MODEL_PATH_DEFAULT
 
-_model_cache = None
+@lru_cache(maxsize=1)
+def _model() -> Any:
+    """Load the classifier once for every process."""
 
-
-def _model():
-    global _model_cache
-    if _model_cache is None:
-        _model_cache = load_model(MODEL_PATH_DEFAULT)
-    return _model_cache
+    return load_model(MODEL_PATH_DEFAULT)
 
 
 def answer(question: str) -> dict[str, Any]:

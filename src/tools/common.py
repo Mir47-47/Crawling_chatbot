@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from src.config import settings
 from src.tool_types import ToolResult, ToolResultItem
 from src.department_match import canonical_department
 from src.url_utils import is_allowed_url, looks_like_placeholder, normalize_url
 from src.web_fetcher import _repair_mojibake, fetch_url
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = settings.project_root
 SEED_CONFIG_PATH = ROOT / "config" / "source_seeds.json"
 _SOURCE_CONFIG_CACHE: tuple[int, dict[str, Any]] | None = None
 DATE_RE = re.compile(

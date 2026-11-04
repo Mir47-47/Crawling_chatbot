@@ -5,15 +5,15 @@ import os
 import re
 from collections import deque
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
+from src.config import settings
 from src.tools.common import allowed_domains, extract_links, load_source_config
 from src.url_utils import is_allowed_url, normalize_url
 from src.web_fetcher import fetch_url
 from src.department_match import GENERIC_DEPARTMENT_CANDIDATES, NON_OFFICIAL_DEPARTMENT_NAMES
 
-CACHE_PATH = Path("cache/discovered_departments.json")
+CACHE_PATH = settings.cache_dir / "discovered_departments.json"
 DISCOVERY_HINTS = [
     "대학", "대학원", "학과", "학부", "전공", "인문", "사회", "자연", "공과", "농업", "생활", "예술", "수의", "약학", "의과", "간호",
     "college", "department", "dept", "major",

@@ -8,9 +8,10 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.config import settings
 from src.tool_runtime import register_fetch
 
-CACHE_DIR = Path("cache/web")
+CACHE_DIR = settings.cache_dir / "web"
 USER_AGENT = "CNU-CampusChatBot/1.0 (+https://www.cnu.ac.kr/)"
 CHARSET_RE = re.compile(br"charset=[\"']?([A-Za-z0-9._-]+)", re.I)
 META_CHARSET_RE = re.compile(br"<meta[^>]+charset=[\"']?([A-Za-z0-9._-]+)", re.I)

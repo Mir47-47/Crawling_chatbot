@@ -12,6 +12,7 @@ sentence-transformers>=5.0,<6
 # 4.51~4.55 라인으로 고정한다.
 transformers>=4.51,<4.56
 requests==2.32.4
+python-dotenv>=1.0,<2
 beautifulsoup4>=4.12,<5
 lxml>=4.9
 pypdf>=4.0

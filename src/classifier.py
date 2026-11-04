@@ -10,15 +10,17 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.config import settings
+
+ROOT = settings.project_root
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.campus_labels import LABELS, LABEL_MAPPING_CHECKSUM, Classification, keyword_classify, normalize_label, row_question
 
-MODEL_PATH_DEFAULT = ROOT / "model" / "classifier.joblib"
-REPORT_PATH_DEFAULT = ROOT / "model" / "classifier_report.json"
-VALID_OUTPUT_DEFAULT = ROOT / "outputs" / "valid_pred.json"
+MODEL_PATH_DEFAULT = settings.classifier_model_path
+REPORT_PATH_DEFAULT = settings.model_dir / "classifier_report.json"
+VALID_OUTPUT_DEFAULT = settings.output_dir / "valid_pred.json"
 
 _PREDICT_FAILURE_REPORTED_MODELS: set[int] = set()
 

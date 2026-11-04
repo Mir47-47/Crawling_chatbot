@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 import re
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
+from src.config import settings
 from src.tools.common import allowed_domains, extract_links, load_source_config
 from src.web_fetcher import fetch_url
 
@@ -13,7 +13,7 @@ BOARD_KEYWORDS = [
     "공지", "공지사항", "학사공지", "학부공지", "대학원공지", "장학", "자료실", "커뮤니티", "알림", "게시판",
     "소식", "사업단 소식", "notice", "board", "bbs",
 ]
-CACHE_PATH = Path("cache/discovered_boards.json")
+CACHE_PATH = settings.cache_dir / "discovered_boards.json"
 CACHE_VERSION = 4
 DETAIL_MARKERS = ("mode=view", "mode=v", "articleno=", "article_no=", "ntt_no=", "upr_ntt_no=", "seq=", "idx=")
 CONTAINER_TITLES = {"공지", "공지사항", "알림", "커뮤니티", "소식", "news"}

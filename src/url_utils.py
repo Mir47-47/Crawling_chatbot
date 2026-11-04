@@ -18,7 +18,7 @@ def same_or_subdomain(host: str | None, allowed_domain: str) -> bool:
 
 def normalize_url(base_url: str, href: str) -> str:
     href = (href or "").strip()
-    if not href:
+    if not href or href.startswith("#"):
         return ""
     parsed_href = urlparse(href)
     if parsed_href.scheme.lower() in DISALLOWED_SCHEMES:
