@@ -1,15 +1,12 @@
 # 충남대학교 Campus ChatBot 코드 설명
 
-최종 갱신: 2026-06-09
-
 ## 최신 구현 상태
 
 - Task 1 분류 결과는 `src/classifier.ipynb`에서 `data/test_cls.json -> outputs/cls_output.json` 경로로 따로 생성한다.
 - `chatbot.sh` 기본 실행은 `outputs/chat_output.json`, `outputs/realtime_output.json`만 생성하고, `cls_output.json`은 생성하지 않는다.
-- 답변 생성은 `unsloth/Qwen3.5-9B-GGUF`의 `Qwen3.5-9B-Q6_K.gguf`를 llama.cpp로 로드하는 경로만 사용한다.
+- 기본 답변 백엔드는 llama.cpp의 `unsloth/Qwen3.5-9B-GGUF` 모델이다. `--auto`와 `--qwen`도 같은 백엔드를 선택한다.
 - tool 결과, fallback 근거, template guard 내용은 최종 답변이 아니라 LLM prompt context로 전달된다.
-- 현재 `data/test_chat.json`은 8개 질문, `data/test_realtime.json`은 61개 질문이다.
-- `chatbot.sh`는 기본적으로 tool/crawler를 켜고, tool timeout은 10초로 설정한다. Colab Drive 경로에서 직접 실행 권한 문제가 나면 `bash ./chatbot.sh`로 실행한다.
+- `chatbot.sh`는 기본적으로 tool/crawler를 켠다. 별도 설정이 없으면 요청당 timeout은 10초이고, 예시 환경 파일은 5초를 지정한다. Colab Drive 경로에서 직접 실행 권한 문제가 나면 `bash ./chatbot.sh`로 실행한다. [환경 설정 예시](.env.example) · [실행 스크립트](chatbot.sh)
 - 학과 공지 최신글은 실제 공지 게시판 URL을 우선하고, 최근 1개월 내 글이 없으면 확인 가능한 최신 게시글을 LLM context로 전달한다.
 - 대중교통/시내버스 질문은 경로 안내와 함께 버스 도착정보 API 결과 또는 도착정보 확인 실패 사실을 LLM context로 전달한다.
 - 학생회관 식당은 주말/공휴일이면 운영하지 않는 것으로 먼저 안내한다.
@@ -33,21 +30,24 @@
 
 ## 3. 전체 실행 흐름
 
-```text
-사용자 질문
-  ↓
-TF-IDF + LogisticRegression 분류기
-  ↓
-label 0~4 예측
-  ↓
-label별 tool dispatcher 실행 선택
-  ↓
-공식 충남대 URL에서 필요한 정보 수집
-  ↓
-Qwen3.5 9B Q6_K GGUF llama.cpp backend로 답변 생성
-  ↓
-JSON 출력 또는 Gradio UI 표시
+다이어그램은 기본 답변 경로를 보여 준다. 공식 URL을 요청했지만 제공할 주소가 없으면 응답 함수가 안내 메시지를 바로 반환한다. [예외 처리](src/campus_chatbot.py#L1367-L1382)
+
+```mermaid
+flowchart TD
+    Q["사용자 질문"] --> C["질문 유형 분류"]
+    C --> R["유형별 조회와 정책 적용"]
+    R --> T["공식 페이지 및 공공 교통 API"]
+    R --> S["로컬 corpus 및 crawl snapshot"]
+    R --> P["답변 정책과 근거 안내"]
+    T --> P
+    S --> P
+    P --> G["llama.cpp · Qwen3.5-9B Q6_K"]
+    G --> O["JSON 출력 또는 Gradio UI"]
 ```
+
+기본 조회 순서는 실시간 도구, 로컬 corpus, crawl snapshot이다. 설정으로 로컬 근거를 우선할 수 있으며, 일부 식단·학사일정·교통 결과는 질문의 조건을 보존하기 위해 별도로 처리한다. [도구 디스패처](src/tool_router.py) · [로컬 corpus](src/fallback_corpus.py) · [Crawl snapshot](src/crawl_snapshot.py)
+
+Task 1은 분류기 CLI에서 끝난다. 배치 JSON과 Gradio는 각각 분류 결과를 `generate_answer()`에 전달한다. 이전 호출 형식을 지원하는 `agent.answer_question()`은 `rag.answer()`를 통해 같은 응답 함수를 사용한다. [배치 및 응답](src/campus_chatbot.py) · [UI](src/chatbot_ui.py) · [Agent](src/agent.py) · [RAG 어댑터](src/rag.py)
 
 기본 제출 실행은 다음 두 가지다.
 
@@ -74,9 +74,10 @@ JSON 출력 또는 Gradio UI 표시
 ### 동작
 
 1. `data/train.json`을 읽어 질문과 label을 학습한다.
-2. 모델은 scikit-learn `TfidfVectorizer + LogisticRegression` pipeline이다.
+2. scikit-learn 파이프라인은 단어 경계를 포함하는 문자 2~5-gram TF-IDF와 클래스 가중치를 균형화한 로지스틱 회귀를 사용한다.
 3. 저장 모델은 `model/classifier.joblib`에 저장된다.
-4. `data/test_cls.json`을 예측해서 `outputs/cls_output.json`을 만든다.
+4. 설정과 인덱스가 준비되면 Sentence Transformers 임베딩의 코사인 유사도를 바탕으로 가까운 질문들의 라벨을 가중 투표한다. 기본 예측과 의미 투표의 신뢰도 조건에 따라 라벨을 보정한 뒤 도메인별 규칙을 적용한다. [분류 파이프라인](src/classifier.py) · [의미 보정](src/semantic_classifier.py)
+5. `data/test_cls.json`을 예측해서 `outputs/cls_output.json`을 만든다.
 
 공식 제출 형식은 다음과 같다.
 
@@ -129,14 +130,15 @@ JSON 출력 또는 Gradio UI 표시
 
 ### 파일
 
-- `src/qwen_llm.py`
+- [GGUF 로딩 및 추론](src/llama_cpp_llm.py)
+- [공통 프롬프트 구성](src/qwen_llm.py)
 
 ### 역할
 
 기본 답변 backend는 `src/llama_cpp_llm.py`이다. Hugging Face `unsloth/Qwen3.5-9B-GGUF`에서
 `Qwen3.5-9B-Q6_K.gguf`를 자동 다운로드한 뒤 `llama.cpp` CUDA offload로 로딩한다.
 `src/qwen_llm.py`의 공통 prompt builder를 그대로 사용한다.
-기존 Hugging Face Transformers + bitsandbytes 4-bit 생성 경로는 사용자-facing 실행에서 비활성화했다.
+실행 중 모델 오류는 기본적으로 호출자에게 전달된다. `CNU_LLM_FALLBACK_ON_FAILURE=1`을 설정하면 템플릿 답변을 허용한다. [응답 처리](src/campus_chatbot.py)
 
 프롬프트에는 다음 정보가 들어간다.
 
@@ -261,6 +263,8 @@ Gradio 기반 UI다.
 Colab에서는 share URL이 열릴 수 있게 설정되어 있다.
 
 ## 12. 주요 실행 명령
+
+프로젝트 루트에서 [Quick start](README.md#quick-start)의 환경 설정을 먼저 적용한다. 학습 전 입력 파일 준비와 정규화 동작은 [평가 재현 절차](docs/EXPERIMENTS.md#question-classification)를 참고한다.
 
 ```bash
 # 의존성 설치

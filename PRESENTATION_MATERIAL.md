@@ -341,20 +341,21 @@ CNU_CHAT_META=1 ./chatbot.sh --no-ui
 
 ## 4. 최근 검증 결과
 
-최신 검증 산출물:
+당시 검증 기록에서 참조하는 로컬 산출물:
 
 ```text
 outputs/answer_quality_check.json
 ```
 
-검증 조건:
+당시 실행 조건:
 
 ```text
 CNU_CHAT_BACKEND=llama_cpp
 CNU_LLM_DRY_RUN=1
 대표 질문 39개
-issue_count=0
 ```
+
+이 검증은 모델 가중치를 로드하지 않는 dry-run이었다. 로컬 출력과 실제 모델 평가 범위는 [Evaluation and reproducibility](docs/EXPERIMENTS.md#answer-generation-and-verification)를 참고한다.
 
 검증한 질문군:
 
@@ -408,7 +409,7 @@ issue_count=0
 - `valid.json`: 471건
 - `test.json`: 1021건
 - `test_cls.json`: 47건
-- 최근 test 기준 accuracy/macro F1 1.0
+- 공개 저장소에서 확인 가능한 평가 범위와 재현 조건은 [Evaluation and reproducibility](docs/EXPERIMENTS.md)를 참고한다.
 
 ### Slide 5. 답변 챗봇 구조
 
