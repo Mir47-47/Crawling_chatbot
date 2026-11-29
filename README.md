@@ -1,4 +1,35 @@
-# 충남대학교 Campus ChatBot Term Project
+# CNU Campus Chatbot
+
+CNU Campus Chatbot is a term project for answering Korean questions about campus life at Chungnam National University. It routes questions about graduation requirements, notices, academic schedules, dining and transport to sources specific to each topic, then uses that evidence to compose an answer.
+
+## Technical approach
+
+- **Intent classification** uses character 2–5-gram TF-IDF and logistic regression, with optional Sentence Transformers nearest-neighbor correction and confidence-gated rules. A keyword classifier can supply the initial prediction when the saved classifier is unavailable. [Classifier](src/classifier.py) · [Semantic correction](src/semantic_classifier.py)
+- **Evidence retrieval** dispatches to tools backed by official university pages and, when configured, public transit APIs. A local corpus and crawl snapshot can provide fallback context. [Tool routing](src/tool_router.py) · [Source configuration](config/source_seeds.json)
+- **Answer delivery** uses Qwen3.5-9B Q6_K GGUF via llama.cpp by default. The batch CLI writes submission JSON, while Gradio displays answers and available sources. [Answer orchestration](src/campus_chatbot.py) · [Model backend](src/llama_cpp_llm.py) · [Gradio UI](src/chatbot_ui.py)
+
+This repository provides the implementation, notebooks and offline tests. Prepare the required datasets, trained classifiers and any local evidence snapshots separately. Live answers depend on source availability, data freshness and the configured model runtime.
+
+## Quick start
+
+Use Python 3.10 or later and Bash from the repository root. The dependency versions in [requirements.txt](requirements.txt) target the project's Colab workflow. For GGUF inference, use a compatible llama-cpp-python build and the model file. The runtime can attempt package installation and model download when enabled.
+
+For the intended classifier path, prepare `model/classifier.joblib` locally. The optional semantic index defaults to `model/semantic_classifier.joblib`. Local evidence files default to `data/fallback_corpus.json` and `data/crawl_fallback.json`.
+
+```bash
+python3 -m pip install -r requirements.txt
+[ -f .env ] || cp .env.example .env
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+CNU_GRADIO_SERVER_NAME=127.0.0.1 bash ./chatbot.sh --ui
+```
+
+Open the local Gradio address printed by the launcher. The notebook path below supports Gradio sharing on Colab.
+
+- [System architecture and source map (Korean)](MODEL_CODE_EXPLANATION.md)
+- [Evaluation and reproducibility](docs/EXPERIMENTS.md)
+- [Historical QA scenarios (Korean)](QA_VALIDATION_PLAN.md)
+
+## 과제 실행 가이드
 
 이 프로젝트는 `src/classifier.ipynb`를 기준으로 Task 1, Task 2, Task 3을 순서대로 실행합니다.
 
@@ -7,7 +38,7 @@
 > 실행 결과(`outputs/`)는 Git에서 제외됩니다. 실행 전 필요한 파일을 로컬에
 > 준비하고 `.env.example`을 복사해 환경 변수를 설정하세요.
 
-## 저장소 구성
+### 저장소 구성
 
 ```text
 src/          공통 분류·검색·RAG·LLM 로직
@@ -22,15 +53,15 @@ notebooks/    Colab 실행 wrapper
 별도로 제공받는 로컬 산출물이며 Git에 포함하지 않습니다. 기본 실행에 필요한
 파일 이름은 `.env.example`과 아래 실행 명령에 명시되어 있습니다.
 
-## 1. classifier.ipynb 사용 방법
+### 1. classifier.ipynb 사용 방법
 
 1. 프로젝트 폴더를 Colab Drive 또는 로컬 환경에 그대로 둡니다.
 2. `src/classifier.ipynb`를 엽니다.
 3. `0. Colab/Drive 프로젝트 경로 설정` 셀을 실행합니다.
 4. `0-1. requirements 설치` 셀을 실행합니다.
-5. 필요한 Task 셀을 순서대로 실행합니다.
+5. 새 Colab 환경에서 셸 명령이 `src`를 찾을 수 있도록 Python 셀에서 `os.environ["PYTHONPATH"] = str(ROOT)`를 설정한 뒤 필요한 Task 셀을 순서대로 실행합니다.
 
-## 2. Task 1. Question Classification
+### 2. Task 1. Question Classification
 
 목표:
 
@@ -62,7 +93,7 @@ python3 src/classifier.py \
   --no-gold
 ```
 
-## 3. Task 2. ChatBot JSON Output
+### 3. Task 2. ChatBot JSON Output
 
 목표:
 
@@ -90,7 +121,7 @@ Task 2는 각 질문을 먼저 classifier로 라벨 분류한 뒤, 분류된 라
 bash ./chatbot.sh --no-ui
 ```
 
-## 4. Task 3. Web Chat UI
+### 4. Task 3. Web Chat UI
 
 목표: 직접 질문을 입력할 수 있는 Gradio UI 실행
 
@@ -104,7 +135,7 @@ bash ./chatbot.sh
 
 UI 서버가 실행되는 동안 Task 3 셀은 계속 실행 상태로 남습니다. 종료하려면 Colab 셀 실행을 중지하면 됩니다.
 
-## 5. 라벨 기준
+### 5. 라벨 기준
 
 | label | 유형 |
 |---:|---|
@@ -114,30 +145,11 @@ UI 서버가 실행되는 동안 Task 3 셀은 계속 실행 상태로 남습니
 | 3 | 식단 안내 |
 | 4 | 통학/셔틀버스 |
 
-## 6. 터미널 실행
+### 6. 터미널 실행
 
 노트북 대신 터미널에서 실행할 때는 아래 명령을 사용합니다.
 
-먼저 프로젝트 폴더로 이동한 뒤 requirements를 설치합니다.
-
-```bash
-cd /content/drive/MyDrive/cnu-life-qa  # Colab 예시 경로
-python3 -m pip install -r requirements.txt
-```
-
-로컬 환경에서는 자신의 프로젝트 경로로 이동한 뒤 같은 설치 명령을 실행하면 됩니다.
-
-```bash
-cd /path/to/cnu-life-qa
-python3 -m pip install -r requirements.txt
-```
-
-환경 설정은 예시 파일에서 시작합니다. `.env`는 Python 진입점과
-`chatbot.sh`가 자동으로 읽으며 Git에 커밋되지 않습니다.
-
-```bash
-cp .env.example .env
-```
+프로젝트 폴더로 이동한 뒤 위 [Quick start](#quick-start)의 설치 및 환경 설정을 적용합니다. Colab의 예시 경로는 `/content/drive/MyDrive/cnu-life-qa`입니다.
 
 공공데이터 API를 사용할 때는 키를 코드나 문서에 적지 말고 `.env`의
 `CNU_BUS_API_KEY`, `CNU_BUS_STATION_API_KEY`, `CNU_BUS_LOCATION_API_KEY`에
@@ -165,6 +177,4 @@ python3 -m compileall -q src scripts tests
 python3 -m pytest
 ```
 
-같은 검증은 GitHub Actions에서도 push와 pull request마다 자동 실행됩니다.
-공통 답변 진입점은 `src.rag.answer()`이며, wrapper는 분류·검색·LLM 로직을
-복사하지 않고 이 함수를 호출합니다.
+같은 검증은 기본 브랜치 push와 pull request에서 [GitHub Actions](.github/workflows/ci.yml)로 실행됩니다. 각 진입점이 공유하는 구현과 검증 범위는 위 문서에서 확인할 수 있습니다.
